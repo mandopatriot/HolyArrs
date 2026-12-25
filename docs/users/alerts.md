@@ -44,6 +44,14 @@ Who gets those emails is up to you, the owner. Open **Settings > Notifications >
 
 Each person gets their own email and doesn't see the others. Every plugin with that permission writes to the same people, at most 50. Somebody you turned on can turn it off, and on again, in **My account**; the list then says that they left. Once you turn somebody off, they can't come back by themselves. If you restore a backup, look at the list: it doesn't know who left after the backup was made. A newsletter may show titles that an age limit hides, and the list marks those people.
 
+A plugin can put an **Unsubscribe** link in its emails when you give it the address HolyArrs opens at. The link needs no sign-in: it opens a page with one button, and pressing it turns that reader off. You hear about it in **History** and through every Alert with **Plugin messages** ticked. Good to know:
+
+- The link works only where HolyArrs can be reached. Behind a VPN it does nothing for readers outside, who can reply to the email instead.
+- Gmail and Yahoo show their own unsubscribe button only with an `https` address that their servers can reach. If you have a sign-in page in front of HolyArrs, let `/api/v1/plugin-emails/leave/` through.
+- Tailscale Funnel lets only the AI connection through, so the link doesn't work with a Funnel address.
+- A link turns off one line of the list. Somebody whose email is on two lines, such as an account and an added address, still gets the emails through the other one.
+- Whoever gets a forwarded email can press the button too. The list shows who left, and you can turn them on again.
+
 ### Telegram, ntfy, Gotify and Pushover
 
 | Kind | Fields |

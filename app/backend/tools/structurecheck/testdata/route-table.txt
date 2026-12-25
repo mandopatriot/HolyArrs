@@ -257,6 +257,7 @@ GET /api/v1/people/shelves/{id} auth=signed_in scope=read assurance=false part=m
 GET /api/v1/people/{id} auth=signed_in scope=read assurance=false part=movies
 GET /api/v1/pick-rules auth=manage_library scope=read assurance=false part=media
 GET /api/v1/pick-rules/{id} auth=manage_library scope=read assurance=false part=media
+GET /api/v1/plugin-emails/leave/{link} auth=public scope=admin assurance=false part=core
 GET /api/v1/plugin-hooks/botcheck auth=owner scope=admin assurance=false part=core
 GET /api/v1/plugin-hooks/downloader auth=owner scope=admin assurance=false part=core
 GET /api/v1/plugin-hooks/email auth=owner scope=admin assurance=false part=core
@@ -652,6 +653,7 @@ POST /api/v1/parts/{part}/restart auth=users scope=control assurance=false part=
 POST /api/v1/people/{id}/movies/review auth=signed_in scope=read assurance=false part=movies
 POST /api/v1/pick-rules auth=settings scope=write assurance=false part=media
 POST /api/v1/pick-rules/{id}/trash auth=settings scope=write assurance=false part=media
+POST /api/v1/plugin-emails/leave/{link} auth=public scope=write assurance=false part=core
 POST /api/v1/plugin-hooks/artwork auth=owner scope=admin assurance=false part=core
 POST /api/v1/plugin-hooks/botcheck auth=owner scope=admin assurance=false part=core
 POST /api/v1/plugin-hooks/downloader auth=owner scope=admin assurance=false part=core

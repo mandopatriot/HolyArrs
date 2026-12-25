@@ -43,6 +43,11 @@ func (a *handlers) askHandlers() *requests.AskHandlers {
 			}
 			a.mh().RememberNames(names)
 		},
+		LeftEmails: func(r *http.Request, p requests.Person) {
+			if a.s.Alerts != nil {
+				a.s.Alerts.TellLeft(r.Context(), p.UserID, p.Name, actor(r))
+			}
+		},
 		MusicError: musicError, ShowError: showError}
 }
 
@@ -63,4 +68,12 @@ func (a *handlers) openShowAsk(ctx context.Context, ids map[string]string, me in
 func (a *handlers) kindDefaultsFor(ctx context.Context, kind string, sent map[string]json.RawMessage,
 	folder, rules *int64, keep **bool, search *bool) error {
 	return requests.KindDefaultsFor(ctx, a.s.Store.Read(), kind, sent, folder, rules, keep, search)
+}
+
+// guess is the limit on wrong tries at links that need no sign-in.
+func (a *handlers) guess() func(w http.ResponseWriter, r *http.Request) (func(), bool) {
+	if a.s.Auth == nil {
+		return nil
+	}
+	return a.s.Auth.Guess
 }

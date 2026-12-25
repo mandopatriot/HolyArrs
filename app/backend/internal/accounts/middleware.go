@@ -68,6 +68,9 @@ func (a *Auth) Middleware(next http.Handler) http.Handler {
 			// First-run setup checks the host name itself: a home name is
 			// accepted there with no proxy in between (hosts.go).
 			setup := r.Method == http.MethodPost && r.URL.Path == "/api/v1/auth/setup" || setupOutsidePath(r)
+			// Unsubscribing checks no host name: the readers of a plugin's emails
+			// may come through a name the owner uses for nothing else, and no
+			// cookie or address counts there, only the signed link.
 			// A browser add-on's hand-off comes from another origin by nature
 			// and carries a one-time code the browser never adds on its own, so
 			// the cross-site guard would stop only the add-on; the host name is
@@ -78,7 +81,7 @@ func (a *Auth) Middleware(next http.Handler) http.Handler {
 					fail(w, http.StatusForbidden, hostRefusedMsg(r.Host))
 					return
 				}
-			} else if unsafeMethod(r.Method) && a.refuse(w, r, !setup) {
+			} else if unsafeMethod(r.Method) && a.refuse(w, r, !setup && !leaveRoute(r)) {
 				return
 			}
 			next.ServeHTTP(w, r)
@@ -180,6 +183,12 @@ func (a *Auth) Middleware(next http.Handler) http.Handler {
 	})
 }
 
+// leaveRoute is the page of a link in a plugin's email that unsubscribes.
+func leaveRoute(r *http.Request) bool {
+	rest, ok := strings.CutPrefix(r.URL.Path, "/api/v1/plugin-emails/leave/")
+	return ok && rest != "" && !strings.Contains(rest, "/") && (r.Method == http.MethodGet || r.Method == http.MethodPost)
+}
+
 // public routes need no sign-in.
 func public(r *http.Request) bool {
 	switch r.Method + " " + r.URL.Path {
@@ -219,6 +228,10 @@ func public(r *http.Request) bool {
 	// Invite links: the page and the two calls it makes.
 	if rest, ok := strings.CutPrefix(r.URL.Path, "/api/v1/auth/invites/"); ok && rest != "" && !strings.Contains(rest, "/") &&
 		(r.Method == http.MethodGet || r.Method == http.MethodPost) {
+		return true
+	}
+	// Unsubscribing from the emails plugins send: the signed link is the key.
+	if leaveRoute(r) {
 		return true
 	}
 	// Joining through an invite with Plex, Jellyfin or Emby.

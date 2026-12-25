@@ -142,6 +142,7 @@ func (a *handlers) Routes(rt *webserver.Router) {
 	(&webserver.URLBaseHandlers{Store: a.s.Store, InUse: a.s.URLBase}).Routes(m)
 	a.proxyHandlers().Routes(m)
 	(&alerts.Handlers{Store: a.s.Store, Secrets: a.s.Secrets, Sender: a.s.Alerts, Caller: func(r *http.Request) (int64, string) { p := a.person(r); return p.UserID, p.Name },
+		Guess: a.guess(),
 		OwnEmail: func(ctx context.Context, userID int64) (string, error) {
 			t, err := requests.ReadTargets(ctx, a.s.Store.Read(), userID)
 			return *t.Email, err

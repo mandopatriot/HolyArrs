@@ -29,6 +29,9 @@ type Handlers struct {
 	OwnEmail func(ctx context.Context, userID int64) (string, error)
 	// OwnerID is the owner's user id, 0 for none.
 	OwnerID func(ctx context.Context) int64
+	// Guess limits wrong tries at a link that needs no sign-in, as for invite
+	// links: ok is false after it answered 429, and wrong counts a wrong try.
+	Guess func(w http.ResponseWriter, r *http.Request) (wrong func(), ok bool)
 	// mailing holds the one email a plugin may be sending.
 	mailing chan struct{}
 }
@@ -77,6 +80,7 @@ func (h *Handlers) Routes(m *http.ServeMux) {
 	m.HandleFunc("POST /api/v1/alerts/{id}/test", h.test)
 	h.pluginEmailRoutes(m)
 	h.pluginReaderRoutes(m)
+	h.leaveRoutes(m)
 }
 
 // ViewOf masks an Alert's secrets for the API.

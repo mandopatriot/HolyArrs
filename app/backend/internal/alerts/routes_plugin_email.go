@@ -93,7 +93,7 @@ func (h *Handlers) pluginEmailSend(w http.ResponseWriter, r *http.Request) {
 			webserver.Fail(w, http.StatusRequestEntityTooLarge, "an email may be up to 5 MB with its pictures")
 			return
 		}
-		webserver.Fail(w, http.StatusBadRequest, "send send_id, to, from_name, subject, text, and optionally html and pictures (id, type, data as base64)")
+		webserver.Fail(w, http.StatusBadRequest, "send send_id, to, from_name, subject, text, and optionally html, address and pictures (id, type, data as base64)")
 		return
 	}
 	if err := e.check(); err != nil {
@@ -110,6 +110,9 @@ func (h *Handlers) pluginEmailSend(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		res, err := h.Sender.sendPluginEmail(r.Context(), plugin, x, e)
+		if errors.Is(err, errReaderGone) {
+			break
+		}
 		if errors.Is(err, errDayFull) {
 			w.Header().Set("Retry-After", "3600")
 			webserver.Fail(w, http.StatusTooManyRequests, err.Error())

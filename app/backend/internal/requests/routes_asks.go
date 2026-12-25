@@ -33,6 +33,8 @@ type AskHandlers struct {
 	// Progress adds up the downloads of these ids: approvers see it on every ask,
 	// the person who asked on their own.
 	Progress func(ctx context.Context, downloadIDs []int64) (*domain.DownloadProgress, error)
+	// LeftEmails tells the owner that this person left the emails plugins send.
+	LeftEmails func(r *http.Request, p Person)
 	// MusicError and ShowError answer the music and show refusals.
 	MusicError, ShowError func(w http.ResponseWriter, err error)
 
@@ -750,14 +752,23 @@ func (h *AskHandlers) putMyAlerts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	t.DiscordID = strings.TrimSpace(t.DiscordID)
-	if err := SaveTargets(r.Context(), h.Store, h.Person(r).UserID, t); err != nil {
-		h.askError(w, err)
-		return
-	}
-	t, err := ReadTargets(r.Context(), h.Store.Read(), h.Person(r).UserID)
+	me := h.Person(r)
+	was, err := ReadTargets(r.Context(), h.Store.Read(), me.UserID)
 	if err != nil {
 		webserver.Internal(w, "api", err)
 		return
+	}
+	if err := SaveTargets(r.Context(), h.Store, me.UserID, t); err != nil {
+		h.askError(w, err)
+		return
+	}
+	t, err = ReadTargets(r.Context(), h.Store.Read(), me.UserID)
+	if err != nil {
+		webserver.Internal(w, "api", err)
+		return
+	}
+	if on := func(p *bool) bool { return p != nil && *p }; h.LeftEmails != nil && on(was.PluginEmail) && !on(t.PluginEmail) {
+		h.LeftEmails(r, me)
 	}
 	webserver.WriteJSON(w, http.StatusOK, t)
 }

@@ -41,13 +41,18 @@ const (
 
 // pluginEmail is one email to one person, written by a plugin.
 type pluginEmail struct {
-	SendID   string          `json:"send_id"`
-	To       string          `json:"to"`
-	FromName string          `json:"from_name"`
-	Subject  string          `json:"subject"`
-	Text     string          `json:"text"`
-	HTML     string          `json:"html"`
+	SendID   string `json:"send_id"`
+	To       string `json:"to"`
+	FromName string `json:"from_name"`
+	Subject  string `json:"subject"`
+	Text     string `json:"text"`
+	HTML     string `json:"html"`
+	// Address is where the owner's HolyArrs opens from outside, for the link
+	// that unsubscribes.
+	Address  string          `json:"address"`
 	Pictures []pluginPicture `json:"pictures"`
+	// leave is that link for the one reader the email goes to.
+	leave string
 }
 
 type pluginPicture struct {
@@ -79,6 +84,12 @@ func (e *pluginEmail) check() error {
 		return errors.New("html may be up to 500 KB")
 	case len(e.Pictures) > pluginEmailPictures || (len(e.Pictures) > 0 && e.HTML == ""):
 		return errors.New("up to 50 pictures, and only with html")
+	case e.Address != "" && !leaveAddress(e.Address):
+		return errors.New("address must be the http or https address HolyArrs opens at, up to 200 characters, with nothing after a ? or #")
+	case e.Address == "" && strings.Contains(e.Text+e.HTML, leaveSlot):
+		return errors.New("{unsubscribe} needs address, where HolyArrs opens from outside")
+	case strings.Count(e.Text+e.HTML, leaveSlot) > leaveSlots:
+		return errors.New("{unsubscribe} up to 10 times in text and html together")
 	}
 	seen := map[string]bool{}
 	for _, p := range e.Pictures {
@@ -121,11 +132,15 @@ func (s *Sender) readerKey(ctx context.Context) ([]byte, error) {
 // stop it half way.
 func (s *Sender) sendPluginEmail(ctx context.Context, plugin string, to reader, e pluginEmail) (emailResult, error) {
 	ctx = context.WithoutCancel(ctx)
+	link, err := s.leaveLink(ctx, e.Address, to.row)
+	if err != nil {
+		return emailResult{}, err
+	}
 	if state, err := claimEmail(ctx, s.Store, plugin, e.SendID, to.id, time.Now()); err != nil || state != "" {
 		return emailResult{Result: state}, err
 	}
-	res := s.pluginEmailOnce(ctx, plugin, to, e)
-	err := s.Store.Write(ctx, func(tx *sql.Tx) error {
+	res := s.pluginEmailOnce(ctx, plugin, to, e.withLeave(link))
+	err = s.Store.Write(ctx, func(tx *sql.Tx) error {
 		return putEmailState(tx, plugin, e.SendID, to.id, res.Result, time.Now())
 	})
 	if err != nil {
@@ -219,7 +234,13 @@ func formattedMail(plugin, from, to string, e pluginEmail, at time.Time, id stri
 	fmt.Fprintf(&b, "Subject: %s\r\n", subjectHeader(e.Subject))
 	fmt.Fprintf(&b, "Date: %s\r\n", at.UTC().Format(time.RFC1123Z))
 	fmt.Fprintf(&b, "Message-ID: <%s@holyarrs>\r\n", id)
-	fmt.Fprintf(&b, "List-Unsubscribe: <mailto:%s?subject=Unsubscribe>\r\n", url.PathEscape(from))
+	mailto := "<mailto:" + url.PathEscape(from) + "?subject=Unsubscribe>"
+	if strings.HasPrefix(strings.ToLower(e.leave), "https://") {
+		// Mail apps show a button of their own with these two (RFC 8058).
+		fmt.Fprintf(&b, "List-Unsubscribe: <%s>,\r\n %s\r\nList-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n", e.leave, mailto)
+	} else {
+		fmt.Fprintf(&b, "List-Unsubscribe: %s\r\n", mailto)
+	}
 	fmt.Fprintf(&b, "X-HolyArrs-Plugin: %s\r\n", plugin)
 	b.WriteString("MIME-Version: 1.0\r\n")
 	if e.HTML == "" {

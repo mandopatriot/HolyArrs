@@ -505,8 +505,9 @@ A [plugin page](#plugin-pages) can't get the link. It asks HolyArrs to play inst
   "to": "5f0c2a91d7be4438",
   "from_name": "What's new",
   "subject": "New this week",
-  "text": "Two new movies ...",
-  "html": "<p>Two new movies</p><img src=\"cid:p1\" alt=\"\">",
+  "address": "https://arrs.example.com",
+  "text": "Two new movies ...\nUnsubscribe: {unsubscribe}",
+  "html": "<p>Two new movies</p><img src=\"cid:p1\" alt=\"\"><a href=\"{unsubscribe}\">Unsubscribe</a>",
   "pictures": [{"id": "p1", "type": "image/jpeg", "data": "<base64>"}]
 }
 ```
@@ -521,7 +522,9 @@ A [plugin page](#plugin-pages) can't get the link. It asks HolyArrs to play inst
 - Asking again with the same `send_id` and recipient never sends twice: `sent` and `unclear` answer the same as before, also after a restart. HolyArrs remembers this for 40 days. When the owner removes an address and adds it again, its id changes and that protection starts again. A restored backup also forgets the emails sent after it was made.
 - `text` is needed, up to 100 KB; `html` up to 500 KB. `subject` is up to 200 characters, `from_name` up to 60, without `@`, `<` or `>`. Neither may hold `=?`.
 - Up to 50 pictures, PNG or JPEG, up to 500 KB each. Show one with `cid:` and its id. A request may be up to 5 MB.
-- HolyArrs sets the other headers, among them `List-Unsubscribe` to the Alert's From address and `X-HolyArrs-Plugin` with your plugin's id. It sends your HTML as it is.
+- `address` is optional: where the owner's HolyArrs opens from outside, with its URL base if it has one. HolyArrs doesn't know this itself, so ask for it in your settings. It must be `http` or `https`, up to 200 characters, without a user name, `?` or `#`.
+- With `address`, HolyArrs puts each reader's own link wherever `text` and `html` say `{unsubscribe}`. The link opens a page with one question and a button, without a sign-in. Opening it changes nothing, pressing the button takes them off the list for all plugins, and the owner hears about it. `{unsubscribe}` without `address`, or more than 10 times in one email, is refused.
+- HolyArrs sets the other headers, among them `List-Unsubscribe` and `X-HolyArrs-Plugin` with your plugin's id. `List-Unsubscribe` is a mail to the Alert's From address; with an `https` address the link comes first, so mail apps such as Gmail can show their own button. Apart from `{unsubscribe}` it sends your HTML as it is.
 - `429` means that another email is on its way (one goes out at a time for all plugins), or that your plugin reached 100 emails in 24 hours; `Retry-After` says how long to wait. `404` means the recipient is gone: ask for the list again. `413` means too large. While another email is on its way, a large request may also end in a broken connection instead of `429`: ask again a little later.
 
 ## Plugin pages

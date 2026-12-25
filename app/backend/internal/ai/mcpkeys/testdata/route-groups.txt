@@ -257,6 +257,7 @@ GET /api/v1/people/shelves/{id} see
 GET /api/v1/people/{id} see
 GET /api/v1/pick-rules see
 GET /api/v1/pick-rules/{id} see
+GET /api/v1/plugin-emails/leave/{link} see
 GET /api/v1/plugin-hooks/botcheck see
 GET /api/v1/plugin-hooks/downloader see
 GET /api/v1/plugin-hooks/email see
@@ -652,6 +653,7 @@ POST /api/v1/parts/{part}/restart admin
 POST /api/v1/people/{id}/movies/review add
 POST /api/v1/pick-rules settings
 POST /api/v1/pick-rules/{id}/trash delete
+POST /api/v1/plugin-emails/leave/{link} add
 POST /api/v1/plugin-hooks/artwork add
 POST /api/v1/plugin-hooks/botcheck add
 POST /api/v1/plugin-hooks/downloader add

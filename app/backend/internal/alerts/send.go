@@ -247,6 +247,9 @@ type Sender struct {
 	wg sync.WaitGroup
 	// keyMu guards making the key of the ids plugins get.
 	keyMu sync.Mutex
+	// toldLeft is when the Alerts last told that a person left plugins' emails.
+	toldMu   sync.Mutex
+	toldLeft map[int64]time.Time
 }
 
 // dialer connects only to public addresses unless the Alert may reach the

@@ -315,6 +315,17 @@ func (a *Auth) inviteGate(w http.ResponseWriter, r *http.Request) (string, bool)
 	return key, true
 }
 
+// Guess is the same limit for the links of other parts that work without a
+// sign-in. ok is false after it answered 429; wrong counts a wrong try.
+func (a *Auth) Guess(w http.ResponseWriter, r *http.Request) (wrong func(), ok bool) {
+	key, ok := a.inviteGate(w, r)
+	return func() {
+		a.mu.Lock()
+		a.noteFail(key)
+		a.mu.Unlock()
+	}, ok
+}
+
 func (a *Auth) openInvite(ctx context.Context, q database.Querier, tok string) (role, perms, note, maxRating, country string, ok bool) {
 	// The person who made the invite must still be an active owner or admin.
 	role, perms, note, expires, maxRating, country, err := openInviteRow(ctx, q, sum(tok))

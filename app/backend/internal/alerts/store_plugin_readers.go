@@ -90,3 +90,14 @@ func SaveMyPluginEmail(tx *sql.Tx, userID int64, on bool, now time.Time) error {
 	_, err := tx.Exec("UPDATE plugin_readers SET active = 0, left_at = ? WHERE active = 1 AND user_id = ?", database.FormatTime(now), userID)
 	return err
 }
+
+// readerWho is what a row stands for: a person, or an address without one.
+func readerWho(ctx context.Context, q *sql.DB, id int64) (userID int64, address string, err error) {
+	err = q.QueryRowContext(ctx, "SELECT coalesce(user_id, 0), address FROM plugin_readers WHERE id = ?", id).Scan(&userID, &address)
+	return userID, address, err
+}
+
+// leaveReader switches one reader off as if they did it in My account.
+func leaveReader(tx *sql.Tx, id int64, now time.Time) (left bool, err error) {
+	return changed(tx.Exec("UPDATE plugin_readers SET active = 0, left_at = ? WHERE id = ? AND active = 1", database.FormatTime(now), id))
+}

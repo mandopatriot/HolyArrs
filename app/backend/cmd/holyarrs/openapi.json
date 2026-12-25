@@ -29711,6 +29711,118 @@
         "x-holyarrs-scope": "write"
       }
     },
+    "/api/v1/plugin-emails/leave/{link}": {
+      "get": {
+        "description": "A page with one question and a button; open without sign-in. Opening it changes nothing.",
+        "operationId": "askLeavePluginEmails",
+        "parameters": [
+          {
+            "description": "The signed value from the email's link.",
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The page."
+          },
+          "404": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The link is wrong."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Too many wrong links; Retry-After says how long to wait."
+          }
+        },
+        "security": [],
+        "summary": "Open the link that unsubscribes from plugin emails",
+        "tags": [
+          "Alerts"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "public",
+        "x-holyarrs-scope": "admin"
+      },
+      "post": {
+        "description": "What the page's button and a mail app's own button (RFC 8058) call; open without sign-in. A second call says the same.",
+        "operationId": "leavePluginEmails",
+        "parameters": [
+          {
+            "description": "The signed value from the email's link.",
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The reader gets no more emails from plugins."
+          },
+          "404": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The link is wrong."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Too many wrong links; Retry-After says how long to wait."
+          }
+        },
+        "security": [],
+        "summary": "Unsubscribe from plugin emails",
+        "tags": [
+          "Alerts"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "public",
+        "x-holyarrs-scope": "write"
+      }
+    },
     "/api/v1/plugin-hooks/artwork": {
       "post": {
         "responses": {
